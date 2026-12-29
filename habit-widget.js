@@ -1,5 +1,5 @@
 // HABIT-WIDGET-PAYLOAD
-// HABIT-WIDGET-VERSION: 1.2.0
+// HABIT-WIDGET-VERSION: 1.2.1
 // Daily habit widget for the Scriptable app (iOS). Run through the Habits loader.
 // Habit data is stored only on the phone, in a local file separate from this code.
 
@@ -61,7 +61,7 @@ const CONFIG = {
 };
 // ====================================================================
 
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const DATA_FILE = "habit-widget-data.json";
 
 // ---------- storage ----------
@@ -291,7 +291,7 @@ function mixHex(a, b, t) {
 function gradientArc(ctx, cx, cy, r, a0, a1, c0, c1, width, caps) {
   const span = a1 - a0;
   if (span <= 0.01) return;
-  const pieces = Math.max(1, Math.ceil(span / 6));
+  const pieces = Math.max(1, Math.ceil(span / 10));
   const overlap = pieces > 1 ? 1.2 : 0;
   for (let i = 0; i < pieces; i++) {
     const s0 = a0 + span * (i / pieces);
@@ -402,7 +402,7 @@ function ringImage(item, size, allDone) {
   const ctx = new DrawContext();
   ctx.size = new Size(size, size);
   ctx.opaque = false;
-  ctx.respectScreenScale = true;
+  ctx.respectScreenScale = false; // images are already drawn at 3x, so this keeps taps quick
   const lw = Math.max(4, size * 0.1);
   const r = size / 2 - lw / 2 - size * 0.06;
   const cx = size / 2, cy = size / 2;
