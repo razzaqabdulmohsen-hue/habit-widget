@@ -1,5 +1,5 @@
 // HABIT-WIDGET-PAYLOAD
-// HABIT-WIDGET-VERSION: 1.2.1
+// HABIT-WIDGET-VERSION: 1.2.2
 // Daily habit widget for the Scriptable app (iOS). Run through the Habits loader.
 // Habit data is stored only on the phone, in a local file separate from this code.
 
@@ -61,7 +61,7 @@ const CONFIG = {
 };
 // ====================================================================
 
-const VERSION = "1.2.1";
+const VERSION = "1.2.2";
 const DATA_FILE = "habit-widget-data.json";
 
 // ---------- storage ----------
@@ -187,7 +187,7 @@ function streak(data, today) {
 }
 
 // action: "<habitId>", "<habitId>:minus", or "<groupId>:<partId>"
-function applyAction(data, today, action) {
+function applyAction(data, today, action, isTap) {
   if (!action || typeof action !== "string") return false;
   const rec = dayRecord(data, today);
   const v = rec.values;
@@ -200,6 +200,7 @@ function applyAction(data, today, action) {
     const step = Math.max(1, Number(h.step) || 1);
     if (b === "minus" || b === "undo") v[h.id] = Math.max(0, cur - step);
     else if (b === "reset") v[h.id] = 0;
+    else if (isTap && cur >= goal) v[h.id] = 0; // tapping a full ring starts it again
     else v[h.id] = Math.min(goal, cur + step);
   } else if (h.type === "group") {
     const parts = h.parts || [];
@@ -743,7 +744,7 @@ async function run(info) {
   else if (args.shortcutParameter) action = actionFromText(typeof args.shortcutParameter === "string" ? args.shortcutParameter : JSON.stringify(args.shortcutParameter));
   else if (args.widgetParameter && !config.runsInWidget) action = null;
 
-  if (action) changed = applyAction(data, today, action);
+  if (action) changed = applyAction(data, today, action, !!(args.widgetAction && args.widgetAction.id));
   const before = JSON.stringify((data.days[today] || {}).complete);
   refreshTodayFlag(data, today);
   if (changed || before !== JSON.stringify(data.days[today].complete) || !FileManager.local().fileExists(store().path)) saveData(data);
