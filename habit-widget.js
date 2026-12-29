@@ -1,5 +1,5 @@
 // HABIT-WIDGET-PAYLOAD
-// HABIT-WIDGET-VERSION: 1.1.0
+// HABIT-WIDGET-VERSION: 1.1.1
 // Daily habit widget for the Scriptable app (iOS). Run through the Habits loader.
 // Habit data is stored only on the phone, in a local file separate from this code.
 
@@ -61,7 +61,7 @@ const CONFIG = {
 };
 // ====================================================================
 
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const DATA_FILE = "habit-widget-data.json";
 
 // ---------- storage ----------
@@ -582,10 +582,15 @@ function habitColumn(parent, item, ringSize, labelSize, interactive, footer, all
   const col = parent.addStack();
   col.layoutVertically();
   col.centerAlignContent();
-  const img = col.addImage(ringImage(item, ringSize * 3, allDone));
+  // The ring and label are their own tap area. It must not contain the minus or prayer letters,
+  // because a tap area with other controls inside it can stop responding.
+  const main = col.addStack();
+  main.layoutVertically();
+  main.centerAlignContent();
+  const img = main.addImage(ringImage(item, ringSize * 3, allDone));
   img.imageSize = new Size(ringSize, ringSize);
-  col.addSpacer(4);
-  label(col, item.habit.label, labelSize);
+  main.addSpacer(4);
+  label(main, item.habit.label, labelSize);
   if (footer) {
     col.addSpacer(2);
     const foot = col.addStack();
@@ -596,7 +601,7 @@ function habitColumn(parent, item, ringSize, labelSize, interactive, footer, all
       foot.addSpacer(Math.round(labelSize * 1.5));
     }
   }
-  if (interactive) setTap(col, item.habit.id, item.habit.label);
+  if (interactive) setTap(main, item.habit.id, item.habit.label);
   return col;
 }
 
