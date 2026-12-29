@@ -1,5 +1,5 @@
 // HABIT-WIDGET-PAYLOAD
-// HABIT-WIDGET-VERSION: 1.1.1
+// HABIT-WIDGET-VERSION: 1.2.0
 // Daily habit widget for the Scriptable app (iOS). Run through the Habits loader.
 // Habit data is stored only on the phone, in a local file separate from this code.
 
@@ -7,16 +7,16 @@
 // id: stable key used in the saved data. Never change an id, or its history is lost.
 //     To rename a habit, change only its label. Removing a habit keeps its old data.
 // type: "counter" (tap adds one step, minus removes one step), "toggle", or "group" (parts).
-// step: how much one tap adds to a counter (water: 1 glass, creatine: 5 g).
+// step: how much one tap adds to a counter (water: 1 litre, creatine: 5 g).
 // unit: shown after the goal in the ring, e.g. "of 20g".
 // icon: small symbol drawn above the number: "drop", "scoop", "dumbbell", "book", "crescent".
 // color / doneColor: ring colour while in progress / when finished.
 const CONFIG = {
-  waterGoal: 8, // glasses per day
+  waterGoal: 3, // litres per day, 1 litre per tap
   creatineGoal: 10, // grams per day
   creatineStep: 5, // grams per tap
   habits: [
-    { id: "water", label: "WATER", type: "counter", goal: 8, step: 1, unit: "", icon: "drop", color: "#8E1B3A", doneColor: "#F23A62" },
+    { id: "water", label: "WATER", type: "counter", goal: 3, step: 1, unit: "L", icon: "drop", color: "#8E1B3A", doneColor: "#F23A62" },
     { id: "creatine", label: "CREATINE", type: "counter", goal: 10, step: 5, unit: "g", icon: "scoop", color: "#8E1B3A", doneColor: "#F23A62" },
     { id: "gym", label: "GYM", type: "toggle", icon: "dumbbell", color: "#8E1B3A", doneColor: "#F23A62" },
     { id: "study", label: "STUDY", type: "toggle", icon: "book", color: "#8E1B3A", doneColor: "#F23A62" },
@@ -61,7 +61,7 @@ const CONFIG = {
 };
 // ====================================================================
 
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 const DATA_FILE = "habit-widget-data.json";
 
 // ---------- storage ----------
@@ -112,7 +112,7 @@ function habits() {
   return CONFIG.habits.map(h => {
     if (h.type !== "counter") return h;
     const out = Object.assign({}, h);
-    if (h.id === "water") out.goal = Math.max(1, Number(CONFIG.waterGoal) || Number(h.goal) || 8);
+    if (h.id === "water") out.goal = Math.max(1, Number(CONFIG.waterGoal) || Number(h.goal) || 3);
     if (h.id === "creatine") {
       out.goal = Math.max(1, Number(CONFIG.creatineGoal) || Number(h.goal) || 10);
       out.step = Math.max(1, Number(CONFIG.creatineStep) || Number(h.step) || 5);
